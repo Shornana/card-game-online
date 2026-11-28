@@ -3,16 +3,23 @@ import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import cookieParser from "cookie-parser";
 import { connectToDB } from './config/db';
+import ErrorHandler from './middlewares/ErrorHandler';
+import { HttpException } from './utils/HttpExceptions';
+import { AppRoutes } from './routes/AppRoutes';
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use("/api", AppRoutes);
 
 // Handling non-existent routes
-app.use((_req: Request, res: Response, _next: NextFunction) => {
-    res.status(404).send("Route not found");
+app.use((_req: Request, _res: Response, next: NextFunction) => {
+    next(new HttpException(404, "Route not found"));
 });
+
+// Error handling (must stay last)
+app.use(ErrorHandler);
 
 // Initialise the server
 const initialiseApp = async () => {

@@ -1,6 +1,7 @@
 import type { Prisma } from "../generated/prisma/client";
 import bcrypt from "bcrypt";
 import UserRepository from "../repositories/UserRepository";
+import { HttpException } from "../utils/HttpExceptions";
 
 const userRepository = new UserRepository();
 
@@ -14,7 +15,7 @@ export default class UserService {
     }
     async getById(id: string) {
         const user = await this.userRepository.getById(id);
-        if (!user) throw new Error("user not found");
+        if (!user) throw new HttpException(404, "User not found");
         return user;
     }
     async getByKey(key: keyof Prisma.UserWhereInput, value: Prisma.UserWhereInput[typeof key]) {
