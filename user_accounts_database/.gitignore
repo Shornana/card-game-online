@@ -12,3 +12,12 @@ dist/
 # Logs and OS files
 *.log
 .DS_Store
+
+# Generated Prisma client (rebuilt with `npx prisma generate`)
+/src/generated/prisma
+
+# AI assistant skill files added by `prisma init` (not part of the app)
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
