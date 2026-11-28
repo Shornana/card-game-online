@@ -1,0 +1,39 @@
+import type { Prisma } from "../generated/prisma/client";
+import bcrypt from "bcrypt";
+import UserRepository from "../repositories/UserRepository";
+
+const userRepository = new UserRepository();
+
+export default class UserService {
+    private userRepository: UserRepository;
+    constructor() {
+        this.userRepository = userRepository;
+    }
+    async getAll() {
+        return await this.userRepository.getAll();
+    }
+    async getById(id: string) {
+        const user = await this.userRepository.getById(id);
+        if (!user) throw new Error("user not found");
+        return user;
+    }
+    async getByKey(key: keyof Prisma.UserWhereInput, value: Prisma.UserWhereInput[typeof key]) {
+        return await this.userRepository.getByKey(key, value);
+    }
+    async create(data: any) {
+        const { password, ...rest } = data;
+        const passwordHash = await bcrypt.hash(password, 10);
+        return await this.userRepository.create({ ...rest, passwordHash });
+    }
+    async update(id: string, data: any) {
+        await this.getById(id);
+        const { password, ...rest } = data;
+        if (password)
+            rest.passwordHash = await bcrypt.hash(password, 10);
+        return await this.userRepository.update(id, rest);
+    }
+    async delete(id: string) {
+        await this.getById(id);
+        await this.userRepository.delete(id);
+    }
+}
