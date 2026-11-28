@@ -2,6 +2,7 @@ import type { Prisma } from "../generated/prisma/client";
 import bcrypt from "bcrypt";
 import UserRepository from "../repositories/UserRepository";
 import { HttpException } from "../utils/HttpExceptions";
+import type { CreateUserInput, UpdateUserInput } from "../validations/UserValidations";
 
 const userRepository = new UserRepository();
 
@@ -21,17 +22,18 @@ export default class UserService {
     async getByKey(key: keyof Prisma.UserWhereInput, value: Prisma.UserWhereInput[typeof key]) {
         return await this.userRepository.getByKey(key, value);
     }
-    async create(data: any) {
+    async create(data: CreateUserInput) {
         const { password, ...rest } = data;
         const passwordHash = await bcrypt.hash(password, 10);
         return await this.userRepository.create({ ...rest, passwordHash });
     }
-    async update(id: string, data: any) {
+    async update(id: string, data: UpdateUserInput) {
         await this.getById(id);
         const { password, ...rest } = data;
+        const updateData: Prisma.UserUpdateInput = { ...rest };
         if (password)
-            rest.passwordHash = await bcrypt.hash(password, 10);
-        return await this.userRepository.update(id, rest);
+            updateData.passwordHash = await bcrypt.hash(password, 10);
+        return await this.userRepository.update(id, updateData);
     }
     async delete(id: string) {
         await this.getById(id);
