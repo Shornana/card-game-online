@@ -9,11 +9,11 @@ async function sendUserInformation(){
   try{
     const response = await fetch('localhost:3000/', {
       method: "POST",
-      body: userFormData;
+      body: userFormData
     });
     console.log(await response.json());
   }
   catch(e){
-    console.error(e);
+    console.log(e);
   }
 }
