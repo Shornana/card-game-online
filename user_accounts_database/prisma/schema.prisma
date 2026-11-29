@@ -1,0 +1,35 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Player roles. Most accounts are USER; ADMIN is for moderating the site.
+enum Role {
+  USER
+  ADMIN
+}
+
+// A player account. Store username and email in lowercase (normalise in the Zod schema)
+// so "Jake" and "jake" cannot register as two different accounts.
+model User {
+  id               String    @id @default(uuid())
+  username         String    @unique
+  email            String    @unique
+  passwordHash     String // bcrypt hash, never the plain password
+  role             Role      @default(USER)
+  refreshTokenHash String? // hash of the current refresh token; null when logged out
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  lastLoginAt      DateTime?
+
+  @@map("users")
+}
