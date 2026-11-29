@@ -35,6 +35,14 @@ export default class UserService {
             updateData.passwordHash = await bcrypt.hash(password, 10);
         return await this.userRepository.update(id, updateData);
     }
+    // Used by AuthService only: save (or clear, with null) the hash of the user's current refresh token
+    async setRefreshTokenHash(id: string, refreshTokenHash: string | null) {
+        return await this.userRepository.update(id, { refreshTokenHash });
+    }
+    // Used by AuthService only: record a successful login
+    async recordLogin(id: string, refreshTokenHash: string) {
+        return await this.userRepository.update(id, { refreshTokenHash, lastLoginAt: new Date() });
+    }
     async delete(id: string) {
         await this.getById(id);
         await this.userRepository.delete(id);
