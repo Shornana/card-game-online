@@ -47,6 +47,7 @@ export default class AuthController {
     async refresh(req: Request, res: Response, next: NextFunction) {
         try {
             // Refresh tokens are rotated: send the new one back in the cookie, replacing the old one
+            console.log("Refresh cookie:", Boolean(req.cookies?.jwt));
             const { accessToken, refreshToken } = await this.authService.refresh(req.cookies.jwt);
             res
                 .cookie("jwt", refreshToken, COOKIE_OPTIONS)
