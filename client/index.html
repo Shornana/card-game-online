@@ -22,6 +22,19 @@
       </p>
     </main>
     
+    <script> async function logout(){
+      try{
+        const response = await fetch("http://localhost:3000/api/auth/logout", {
+          method: "POST", 
+          credentials: "include"
+        });
+        console.log(response);
+      } catch(e){ 
+        console.error(e); 
+      }
+    } </script>
+    <button onclick="logout();">Sign out</button>
+    
     <footer>
       <p>Copyright 2026</p>
     </footer>

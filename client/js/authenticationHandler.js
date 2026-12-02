@@ -8,7 +8,7 @@ export function setAccessToken(token){
 }
 export async function refreshAccessToken(){
   try{
-  const token = await fetch('http://localhost:3030/api/auth/refresh', {
+  const token = await fetch('http://localhost:3000/api/auth/refresh', {
     method: "POST",
     credentials: "include"
   });
